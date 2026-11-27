@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ground Truth | Geodetic Engineering Advocacy</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800;9..144,900&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f7f0e4;--card:#fffdf8;--ink:#1b1410;--mut:#6a5646;--maroon:#6f1526;--pri:#6f1526;--gold:#d8a31a;--brown:#8b5e34;--line:#e2d3bb;--grid:#eadfca;--water:#7a2a3a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16100d;--card:#221915;--ink:#f4ead9;--mut:#b9a58f;--maroon:#d0546a;--pri:#a8324a;--gold:#f0bf3a;--brown:#c08a58;--line:#3a2c24;--grid:#2c211b;--water:#b03a52}}
+:root[data-theme="dark"]{--bg:#16100d;--card:#221915;--ink:#f4ead9;--mut:#b9a58f;--maroon:#d0546a;--pri:#a8324a;--gold:#f0bf3a;--brown:#c08a58;--line:#3a2c24;--grid:#2c211b;--water:#b03a52}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 'Work Sans',system-ui,sans-serif}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.hero{background:#120d0a;color:#f7f0e4;padding:64px 0 0;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.6rem,8.5vw,6rem);font-weight:900;max-width:12ch;color:#f0bf3a}
+.hero p{max-width:52ch;font-size:1.15rem;color:#e6d9c3;margin:20px 0 26px}
+.hero .band{height:14px;background:linear-gradient(90deg,#6f1526 0 60%,#d8a31a 60% 70%,#8b5e34 70%);margin-top:54px}
+.contours{position:absolute;right:-80px;top:-40px;width:520px;opacity:.28;pointer-events:none}
+.heroNums{display:flex;gap:28px;flex-wrap:wrap;margin-top:6px}
+.heroNums b{display:block;font:900 2rem 'Fraunces',serif;color:#f0bf3a}
+.heroNums span{font-size:.85rem;color:#cdbda4}
+section{padding:54px 0 10px}
+section h2{font-size:clamp(1.8rem,4.5vw,2.8rem);font-weight:800;color:var(--maroon);max-width:20ch}
+.sub{max-width:60ch;color:var(--mut);margin:12px 0 22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px}
+button{font:600 .92rem 'Work Sans',sans-serif;border:1.5px solid var(--ink);background:transparent;color:var(--ink);padding:9px 15px;border-radius:4px;cursor:pointer;transition:background .15s,color .15s}
+button:hover{background:var(--ink);color:var(--bg)}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+button.pri:hover{background:var(--gold);border-color:var(--gold);color:#1b1410}
+button.gold{background:var(--gold);border-color:var(--gold);color:#1b1410}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.tool{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+@media(max-width:800px){.tool{grid-template-columns:1fr}}
+svg.cv{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:6px}
+#map{cursor:crosshair;touch-action:manipulation}
+.stat{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px}
+.stat b{display:block;font:800 1.7rem 'Fraunces',serif;color:var(--maroon)}
+.stat span{font-size:.82rem;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+th{font-size:.78rem;color:var(--mut)}
+.scroll{overflow:auto;max-height:170px}
+input[type=range]{width:100%;accent-color:var(--maroon)}
+.msg{min-height:3em;margin:8px 0 0;font-weight:500}
+.cmp{position:relative;aspect-ratio:2/1;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+.cmp svg{position:absolute;inset:0;width:100%;height:100%}
+.cmp .div{position:absolute;top:0;bottom:0;width:3px;background:var(--gold);box-shadow:0 0 0 1px #1b1410;pointer-events:none}
+.tag{position:absolute;top:8px;font:600 .8rem 'Work Sans';padding:3px 9px;border-radius:3px;background:#1b1410;color:#f0bf3a}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.flip{text-align:left;min-height:210px;padding:18px;border:1.5px solid var(--ink);border-radius:6px;background:var(--card);color:var(--ink);display:flex;flex-direction:column;gap:10px;font-weight:400}
+.flip:hover{background:var(--card);color:var(--ink);border-color:var(--maroon)}
+.flip .k{font:700 .78rem 'Work Sans';color:var(--maroon)}
+.flip .t{font:600 1.15rem/1.3 'Fraunces',serif}
+.flip .h{margin-top:auto;font-size:.82rem;color:var(--mut)}
+.flip.on{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.flip.on .k,.flip.on .h{color:#f3d58a}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.pl{grid-template-columns:1fr}}
+.opt{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;font-size:.98rem}
+.opt input{margin-top:5px;accent-color:var(--maroon);width:18px;height:18px}
+input[type=text]{width:100%;padding:10px 12px;font:1rem 'Work Sans';border:1.5px solid var(--ink);border-radius:4px;background:var(--card);color:var(--ink);margin-bottom:12px}
+.pcard{background:#120d0a;color:#f7f0e4;border:3px solid var(--gold);border-radius:6px;padding:24px;min-height:300px;display:flex;flex-direction:column;position:relative}
+.pcard h3{color:#f0bf3a;font-size:1.7rem;margin-bottom:10px}
+.pcard ul{margin:10px 0;padding-left:20px;font-size:.95rem}
+.pcard .who{margin-top:auto;font:800 1.5rem 'Fraunces',serif;color:#f0bf3a;border-top:2px solid #6f1526;padding-top:10px}
+.causes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.causes button{text-align:left;padding:12px 14px;border-left:6px solid var(--gold);background:var(--card);line-height:1.25}
+.causes button.on{background:var(--maroon);border-color:var(--maroon);border-left-color:var(--gold);color:#fff}
+.causes button.seen:not(.on){border-left-color:var(--brown)}
+.cd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media(max-width:760px){.cd{grid-template-columns:1fr}}
+.cd h4{font:700 .8rem 'Work Sans';color:var(--maroon);margin:0 0 6px}
+.cd p{margin:0;font-size:.98rem}
+.cdh{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:14px;border-bottom:2px solid var(--gold);padding-bottom:10px}
+.cdh h3{font-size:1.7rem;color:var(--maroon)}
+:root{--t1:#fbe8cf;--t2:#f7dcd6;--t3:#f4e7b9;--t4:#ecd8c2;--t5:#f3d6c6;--t6:#f6e2d0;--sky1:#f6cf8a;--sky2:#fdf1d8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--t1:#2b1c13;--t2:#2e171c;--t3:#2a2410;--t4:#281d16;--t5:#2d1a17;--t6:#2c1d14;--sky1:#3a1a24;--sky2:#241812}}
+:root[data-theme="dark"]{--t1:#2b1c13;--t2:#2e171c;--t3:#2a2410;--t4:#281d16;--t5:#2d1a17;--t6:#2c1d14;--sky1:#3a1a24;--sky2:#241812}
+.hero{background:radial-gradient(circle at 88% 8%,#8a1c34 0,transparent 52%),radial-gradient(circle at 5% 100%,#5a3a12 0,transparent 45%),#120d0a}
+.hero h1{text-shadow:0 4px 0 #6f1526}
+.hero .band{height:18px;background:linear-gradient(90deg,#6f1526 0 22%,#c4551f 22% 40%,#e0a31a 40% 58%,#8b5e34 58% 78%,#f7e3b5 78% 100%)}
+.contours{opacity:.6}
+.contours ellipse:nth-child(3n+1){stroke:#e0a31a}
+.contours ellipse:nth-child(3n+2){stroke:#d8613a}
+.contours ellipse:nth-child(3n){stroke:#c43a5a}
+.heroNums div:nth-child(2) b{color:#ff9d6e}
+.heroNums div:nth-child(3) b{color:#f7e3b5}
+button.gold{background:linear-gradient(135deg,#f6c944,#d8841a);border-color:#d8841a}
+section{margin:30px 0;padding:34px 28px 30px;border-radius:14px;border:1px solid var(--line)}
+@media(max-width:600px){section{padding:26px 16px 22px}}
+section:nth-of-type(1){background:var(--t1);--sec:#c4551f}
+section:nth-of-type(2){background:var(--t2);--sec:#e0a31a}
+section:nth-of-type(3){background:var(--t3);--sec:#b32d4a}
+section:nth-of-type(4){background:var(--t4);--sec:#cc6a3c}
+section:nth-of-type(5){background:var(--t5);--sec:#b8692c}
+section:nth-of-type(6){background:var(--t6);--sec:#e8a33d}
+section h2::before{content:"";display:block;width:72px;height:9px;border-radius:5px;background:var(--sec);margin-bottom:14px}
+.panel{box-shadow:0 10px 26px -14px rgba(111,21,38,.45)}
+.stat div:nth-child(2) b{color:#d2692f}
+.stat div:nth-child(3) b{color:#a56a2a}
+#sea{background:linear-gradient(180deg,var(--sky1),var(--sky2))}
+#after rect{fill-opacity:.5}
+#after rect:nth-of-type(6n+1){fill:#e0a31a}
+#after rect:nth-of-type(6n+2){fill:#d2692f}
+#after rect:nth-of-type(6n+3){fill:#c43a5a}
+#after rect:nth-of-type(6n+4){fill:#b8692c}
+#after rect:nth-of-type(6n+5){fill:#f0c97a}
+#after rect:nth-of-type(6n){fill:#a8431c}
+.causes button:nth-child(1),.cards .flip:nth-child(1){--cc:#6f1526}
+.causes button:nth-child(2),.cards .flip:nth-child(2){--cc:#a8431c}
+.causes button:nth-child(3),.cards .flip:nth-child(3){--cc:#8f5524}
+.causes button:nth-child(4),.cards .flip:nth-child(4){--cc:#5d1a33}
+.causes button:nth-child(5),.cards .flip:nth-child(5){--cc:#5b3a24}
+.causes button:nth-child(6),.cards .flip:nth-child(6){--cc:#b5532e}
+.causes button:nth-child(7){--cc:#8e2440}
+.causes button:nth-child(8){--cc:#8a6a14}
+.causes button{border-color:var(--line);border-left-color:var(--cc)}
+.causes button.on{background:var(--cc);border-color:var(--cc);color:#fff}
+.causes button.seen:not(.on){border-left-color:var(--cc)}
+.causes button.seen:not(.on)::after{content:" \2713";color:var(--cc);font-weight:800}
+.causes button:not(.on):hover{background:var(--cc);border-color:var(--cc);color:#fff}
+#cp2{border-top:9px solid var(--cur,var(--maroon))}
+.cards .flip{border-color:var(--line);border-top:9px solid var(--cc)}
+.cards .flip:hover{border-color:var(--cc);border-top-color:var(--cc)}
+.cards .flip.on{background:var(--cc);border-color:var(--cc);color:#fff}
+.pcard{background:linear-gradient(160deg,#120d0a 0,#4a1020 100%);padding-top:34px}
+.pcard::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:linear-gradient(90deg,#6f1526,#d2692f,#f0bf3a,#8b5e34)}
+body{background:radial-gradient(circle at 8% 0,rgba(216,163,26,.22),transparent 38%),radial-gradient(circle at 100% 28%,rgba(111,21,38,.16),transparent 42%),radial-gradient(circle at 0 70%,rgba(196,85,31,.14),transparent 40%),var(--bg)}
+.hero h1{background:linear-gradient(95deg,#ffe08a,#f0a03a 55%,#ff7a59);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 0 #6f1526)}
+.heroNums div{background:rgba(255,255,255,.07);border:1px solid rgba(240,191,58,.4);border-radius:10px;padding:10px 18px}
+.compass{position:absolute;right:5%;bottom:46px;width:230px;opacity:.95;animation:spin 70s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){.compass{display:none}}
+.mq{background:#6f1526;color:#f7e3b5;overflow:hidden;white-space:nowrap;border-bottom:5px solid #e0a31a}
+.mqt{display:inline-block;padding:11px 0;animation:mq 45s linear infinite}
+.mqt span{margin:0 22px;font:700 .95rem 'Work Sans',sans-serif}
+.mqt span::after{content:"\25C6";margin-left:44px;color:#e0a31a}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.compass,.mqt{animation:none}}
+button.pri{background-image:linear-gradient(135deg,#8a1c34,#5d1a33)}
+button.pri:hover,button.gold:hover{background-image:linear-gradient(135deg,#ffd96b,#f0a03a);border-color:#f0a03a;color:#1b1410}
+section{position:relative;overflow:hidden;box-shadow:0 14px 34px -22px rgba(111,21,38,.55)}
+section::after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,var(--sec) 0,transparent 68%);opacity:.38;pointer-events:none}
+section>*{position:relative;z-index:1}
+.wrap>section:nth-of-type(1){background:linear-gradient(135deg,var(--t1),color-mix(in srgb,var(--t1) 76%,var(--sec)))}
+.wrap>section:nth-of-type(2){background:linear-gradient(135deg,var(--t2),color-mix(in srgb,var(--t2) 76%,var(--sec)))}
+.wrap>section:nth-of-type(3){background:linear-gradient(135deg,var(--t3),color-mix(in srgb,var(--t3) 76%,var(--sec)))}
+.wrap>section:nth-of-type(4){background:linear-gradient(135deg,var(--t4),color-mix(in srgb,var(--t4) 76%,var(--sec)))}
+.wrap>section:nth-of-type(5){background:linear-gradient(135deg,var(--t5),color-mix(in srgb,var(--t5) 76%,var(--sec)))}
+.wrap>section:nth-of-type(6){background:linear-gradient(135deg,var(--t6),color-mix(in srgb,var(--t6) 76%,var(--sec)))}
+#map{background:var(--sky2)}
+#sea{background:radial-gradient(circle at 90% 20%,#fff3b0 0 20px,#ffc94d 21px 38px,rgba(255,201,77,.25) 39px 62px,transparent 63px),linear-gradient(180deg,var(--sky1),var(--sky2))}
+.causes button{background:color-mix(in srgb,var(--cc) 12%,var(--card));font-weight:700;transition:transform .15s,box-shadow .15s}
+.causes button:hover{transform:translateY(-3px);box-shadow:0 8px 16px -8px var(--cc)}
+.causes button.on{background:linear-gradient(135deg,var(--cc),color-mix(in srgb,var(--cc) 55%,#e0a31a))}
+.cards .flip{background:color-mix(in srgb,var(--cc) 10%,var(--card));transition:transform .15s,box-shadow .15s}
+.cards .flip:hover{background:color-mix(in srgb,var(--cc) 10%,var(--card));color:var(--ink);transform:translateY(-4px) rotate(-.6deg);box-shadow:0 14px 22px -14px var(--cc)}
+.cards .flip.on,.cards .flip.on:hover{background:linear-gradient(150deg,var(--cc),color-mix(in srgb,var(--cc) 50%,#e0a31a));color:#fff}
+.panel{border-top:5px solid var(--sec,var(--gold))}
+.pcard{box-shadow:0 0 0 5px rgba(240,191,58,.25),0 24px 40px -20px #6f1526}
+footer{padding:50px 0 60px;color:var(--mut);font-size:.9rem}
+footer{background:linear-gradient(90deg,#120d0a,#6f1526 70%,#c4551f);color:#f7e3b5;border-radius:14px;padding:24px 26px;margin:10px 0 44px}
+.contours{width:340px;right:-60px;top:-30px;opacity:.5}
+.compass{width:110px;right:4%;bottom:70px}
+@media(max-width:900px){.compass{display:none}}
+section::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(90deg,#6f1526,#c4551f,#e0a31a,#8b5e34,#b32d4a)}
+section h2{background:linear-gradient(90deg,var(--maroon),#c4551f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wrap>section:nth-of-type(7){--sec:#b32d4a;background:linear-gradient(135deg,var(--t2),color-mix(in srgb,var(--t2) 76%,var(--sec)))}
+.qh{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.qbar{flex:1;min-width:120px;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,#6f1526,#d2692f,#f0bf3a);transition:width .3s}
+.qtag{font:700 .78rem 'Work Sans',sans-serif;padding:4px 12px;border-radius:14px;color:#fff;background:var(--pri)}
+.qtag.env{background:#8a6a14}
+.qq{font:700 1.35rem/1.3 'Fraunces',Georgia,serif;margin:0 0 16px}
+.qos{display:grid;gap:10px}
+.qos .qo:nth-child(1){--cc:#6f1526}
+.qos .qo:nth-child(2){--cc:#a8431c}
+.qos .qo:nth-child(3){--cc:#8f5524}
+.qos .qo:nth-child(4){--cc:#5d1a33}
+.qo{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-left:6px solid var(--cc);border-radius:8px;background:color-mix(in srgb,var(--cc) 10%,var(--card));color:var(--ink);font-weight:500;font-size:.98rem;line-height:1.4}
+.qo b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--cc);color:#fff;display:grid;place-items:center;font:700 .85rem 'Work Sans',sans-serif}
+.qo:hover{background:color-mix(in srgb,var(--cc) 26%,var(--card));color:var(--ink);transform:translateX(4px)}
+.qo:disabled{cursor:default;color:var(--ink);opacity:1;transform:none}
+.qo.ok,.qo.ok:hover{background:linear-gradient(135deg,#f6c944,#d8a31a);border-color:#b8861b;color:#1b1410}
+.qo.ok b{background:#1b1410;color:#f6c944}
+.qo.bad,.qo.bad:hover{background:var(--pri);border-color:var(--pri);color:#fff}
+.qo.bad b{background:#fff;color:var(--pri)}
+.qe{margin-top:14px;padding:14px 16px;border-radius:8px;background:var(--bg);border-left:6px solid var(--gold)}
+nav#nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;display:flex;gap:6px;overflow-x:auto;padding:9px 14px;background:#120d0a;border-bottom:4px solid #e0a31a;scrollbar-width:thin}
+.nb{flex:none;color:#f7e3b5;border:1.5px solid transparent;background:transparent;font-size:.88rem;padding:7px 12px}
+.nb:hover{background:#6f1526;color:#fff}
+.nb.on,.nb.on:hover{background:linear-gradient(135deg,#f6c944,#d8841a);color:#1b1410;border-color:#d8841a}
+#theme2{margin-left:auto;border-color:#8b5e34}
+.hero,.mq,#tiles{display:none}
+body[data-p="home"] .hero,body[data-p="home"] .mq,body[data-p="home"] #tiles{display:block}
+.wrap>section{display:none}
+.wrap>section.on{display:block}
+#tiles{padding:44px 0 10px}
+#tiles h2{color:var(--maroon);font-size:clamp(1.8rem,4.5vw,2.6rem);font-weight:800}
+.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:18px}
+.tile{display:flex;flex-direction:column;gap:6px;text-align:left;min-height:130px;color:#fff;border:2px solid #e0a31a;border-radius:12px;padding:16px;font-weight:400;transition:transform .15s,box-shadow .15s}
+.tile b{font:800 1.2rem 'Fraunces',serif;color:#f6c944}
+.tile span{font-size:.9rem;color:#f7e3b5}
+.tile:hover{color:#fff;transform:translateY(-4px);box-shadow:0 14px 24px -14px #6f1526}
+.pn{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:30px;padding-top:16px;border-top:2px dashed var(--line)}
+.pn span{font-size:.85rem;color:var(--mut)}
+#az{max-width:440px;margin:auto;touch-action:none;cursor:crosshair}
+.wrap>section:nth-of-type(8){--sec:#cc6a3c;background:linear-gradient(135deg,var(--t4),color-mix(in srgb,var(--t4) 76%,var(--sec)))}
+.theme{position:absolute;right:20px;top:calc(14px + env(safe-area-inset-top,0px));color:#f7f0e4;border-color:#8b5e34;z-index:2}
+.theme:hover{background:#d8a31a;color:#120d0a}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="Pages"></nav>
+<header class="hero">
+<svg class="contours" viewBox="0 0 400 400" aria-hidden="true" fill="none" stroke="#d8a31a" stroke-width="1.4"><ellipse cx="200" cy="200" rx="190" ry="140"/><ellipse cx="205" cy="195" rx="155" ry="112"/><ellipse cx="210" cy="190" rx="120" ry="86"/><ellipse cx="212" cy="188" rx="86" ry="60"/><ellipse cx="214" cy="186" rx="54" ry="36"/><ellipse cx="215" cy="185" rx="24" ry="14"/></svg>
+<svg class="compass" viewBox="-100 -100 200 200" aria-hidden="true"><circle r="92" fill="none" stroke="#e0a31a" stroke-width="2"/><circle r="80" fill="none" stroke="#c4551f" stroke-width="1.5" stroke-dasharray="2 5"/><polygon points="0,-90 12,-12 90,0 12,12 0,90 -12,12 -90,0 -12,-12" fill="#6f1526" stroke="#f0bf3a" stroke-width="2"/><polygon points="0,-62 8,-8 62,0 8,8 0,62 -8,8 -62,0 -8,-8" fill="#e0a31a"/><circle r="6" fill="#120d0a" stroke="#fff" stroke-width="2"/></svg>
+<button class="theme" id="theme" aria-label="Toggle light or dark theme">Theme</button>
+<div class="wrap" style="position:relative">
+<h1>Ground truth belongs to everyone.</h1>
+<p>Behind every land title, flood map and bridge is a geodetic engineer who measured it first. We stand for accurate, open and trusted surveys that protect homes, coasts and communities.</p>
+<div class="row" style="margin-bottom:26px"><a href="#survey"><button class="gold">Try the survey tool</button></a><a href="#pledge"><button style="color:#f7f0e4;border-color:#f7f0e4">Take the pledge</button></a></div>
+<div class="heroNums"><div><b id="n1">0</b><span>corners you have surveyed</span></div><div><b id="n2">0</b><span>myths busted</span></div><div><b id="n3">0</b><span>pledges on this page</span></div></div>
+</div>
+<div class="band"></div>
+</header>
+<div class="mq" aria-hidden="true"><div class="mqt"><span>Accurate boundaries</span><span>Safer coasts</span><span>Secure land titles</span><span>Stronger bridges</span><span>Ready for disasters</span><span>Open geodetic data</span><span>Accurate boundaries</span><span>Safer coasts</span><span>Secure land titles</span><span>Stronger bridges</span><span>Ready for disasters</span><span>Open geodetic data</span></div></div>
+
+<div class="wrap">
+<div id="tiles"><h2>Choose a page</h2><p class="sub">Each topic has its own page. Open one, or use the menu at the top.</p></div>
+<section id="survey">
+<h2>Survey a lot, then see what an error costs</h2>
+<p class="sub">Tap the grid to place corners (each square is 10 m) and close the lot. Then slide the boundary error to see how a small mistake becomes a dispute with the neighbor.</p>
+<div class="tool">
+<div><svg id="map" class="cv" viewBox="0 0 600 400" role="img" aria-label="Survey grid. Tap to place lot corners."></svg>
+<div class="row"><button class="pri" id="close">Close lot</button><button id="undo">Undo corner</button><button id="clear">Clear</button><button id="sample">Load sample lot</button></div></div>
+<div class="panel">
+<div class="stat"><div><b id="area">0</b><span>square meters</span></div><div><b id="ha">0.0000</b><span>hectares</span></div><div><b id="per">0</b><span>perimeter (m)</span></div></div>
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><svg id="dial" viewBox="-50 -50 100 100" style="width:92px;flex:none" aria-hidden="true"></svg><p id="ro" class="msg" style="margin:0;font-size:.9rem">Hover the grid to read coordinates and azimuth.</p></div>
+<div class="scroll"><table><thead><tr><th>Leg</th><th>Azimuth</th><th>Distance</th></tr></thead><tbody id="legs"></tbody></table></div>
+<label for="err" style="display:block;margin-top:14px;font-weight:600">Boundary error: <span id="errv">0</span> m east</label>
+<input type="range" id="err" min="0" max="15" step="0.5" value="0">
+<p id="warn" class="msg" aria-live="polite"></p>
+</div></div>
+</section>
+
+<section>
+<h2>Azimuth challenge</h2>
+<p class="sub">Azimuth is the horizontal angle measured clockwise from north, from 0° to 360°. Tap or drag around the circle to aim at the maroon target, then check your answer.</p>
+<div class="tool"><div><svg id="az" class="cv" viewBox="-160 -160 320 320" role="img" aria-label="Compass circle. Tap to set your azimuth."></svg></div>
+<div class="panel"><div class="stat"><div><b id="azg">–</b><span>your azimuth</span></div><div><b id="azs">0</b><span>score</span></div><div><b id="azk">0</b><span>streak</span></div></div>
+<p id="azm" class="msg" aria-live="polite">Tap or drag around the circle to aim.</p>
+<div class="row"><button class="pri" id="azc">Check answer</button><button id="azn">New target</button></div>
+<p class="sub" style="font-size:.9rem">Within 5° counts as correct. Surveyors read azimuths down to the second, which is 1/3600 of a degree.</p></div></div>
+</section>
+
+<section>
+<h2>Rising water does not wait for guesses</h2>
+<p class="sub">Five homes sit at different ground elevations. Raise the sea, then switch on land subsidence. Only precise elevation and ground-movement data show which homes are next.</p>
+<div class="panel">
+<svg id="sea" class="cv" viewBox="0 0 600 270" role="img" aria-label="Coastal profile with five homes and a rising water level"></svg>
+<label for="lvl" style="display:block;margin-top:12px;font-weight:600">Water level: <span id="lvlv">+0.0</span> m</label>
+<input type="range" id="lvl" min="0" max="4" step="0.1" value="0">
+<label class="opt" style="margin-top:8px"><input type="checkbox" id="sub"> <span>Land is sinking (adds 0.6 m of relative rise)</span></label>
+<div class="row"><button id="play" class="gold">Play: rise and fall</button><button id="surge" aria-pressed="false">Storm surge +2 m</button></div>
+<p id="seamsg" class="msg" aria-live="polite"></p>
+</div>
+</section>
+
+<section>
+<h2>Before and after a proper survey</h2>
+<p class="sub">Drag the handle. On the left, boundaries drawn by memory and landmarks overlap. On the right, the same blocks after monumented, licensed surveys.</p>
+<div class="cmp" id="cmp"><div id="after"></div><div id="before"></div><div class="div" id="dv"></div><span class="tag" style="left:8px">Before: no survey</span><span class="tag" style="right:8px">After: surveyed</span></div>
+<input type="range" id="cs" min="3" max="97" value="50" aria-label="Compare before and after" style="margin-top:12px">
+<div class="row"><button id="sw" class="gold">Auto sweep</button></div>
+</section>
+
+<section id="causes">
+<h2>Eight causes worth measuring for</h2>
+<p class="sub">Geodetic engineering reaches far beyond lot lines. Choose a cause to see the problem, the profession’s role and what you can do. <b id="ce">0</b> of 8 explored.</p>
+<div class="causes" id="cl" role="tablist" aria-label="Causes"></div>
+<div class="panel" id="cp2" role="tabpanel" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>Myth or fact?</h2>
+<p class="sub">Tap a card to flip it.</p>
+<div class="cards" id="cards"></div>
+</section>
+
+<section id="qa">
+<h2>Know the law, protect the land</h2>
+<p class="sub">Five questions on laws and environmental awareness in geodetic work. Pick an answer to see why.</p>
+<div class="panel" id="qz" aria-live="polite"></div>
+</section>
+
+<section id="pledge">
+<h2>Pledge to protect ground truth</h2>
+<p class="sub">Choose what you will do, add your name and create your card.</p>
+<div class="pl">
+<div class="panel">
+<label for="nm" style="font-weight:600;display:block;margin-bottom:6px">Your name</label>
+<input type="text" id="nm" maxlength="36" placeholder="Name or organization">
+<label class="opt"><input type="checkbox" class="c" checked> <span>I will hire a licensed geodetic engineer for boundary and titling work.</span></label>
+<label class="opt"><input type="checkbox" class="c"> <span>I will ask for survey-based elevation and hazard data in local planning.</span></label>
+<label class="opt"><input type="checkbox" class="c"> <span>I will teach one person why boundary monuments matter.</span></label>
+<label class="opt"><input type="checkbox" class="c"> <span>I will support open, shared geodetic data.</span></label>
+<label class="opt"><input type="checkbox" class="c"> <span>I will report damaged or missing boundary monuments.</span></label>
+<label class="opt"><input type="checkbox" class="c"> <span>I will encourage a young person to consider geodetic engineering.</span></label>
+<div class="row"><button class="pri" id="mk">Create my pledge card</button><button id="cp">Copy as text</button></div>
+<p id="cpm" class="msg" aria-live="polite"></p>
+</div>
+<div class="pcard" id="pc" aria-live="polite"><h3>I stand for ground truth</h3><ul id="pu"><li>Create your card to see it here.</li></ul><div class="who" id="pw"></div></div>
+</div>
+</section>
+<footer>Built to support the geodetic engineering profession. Always engage a licensed geodetic engineer for official surveys and titling.</footer>
+</div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var NS='http://www.w3.org/2000/svg';
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+var svg=$('map'),W=600,H=400,G=20,pts=[],closed=false,corners=0;
+var nb=[[400,60],[560,60],[560,300],[400,300]];
+function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e}
+function pl(p){return p.map(function(q){return q.join(',')}).join(' ')}
+function area(p){var s=0;for(var i=0;i<p.length;i++){var a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]}return Math.abs(s)/2}
+function clip(subj,c){var out=subj;for(var i=0;i<c.length;i++){var A=c[i],B=c[(i+1)%c.length],inp=out;out=[];if(!inp.length)break;
+var ins=function(p){return (B[0]-A[0])*(p[1]-A[1])-(B[1]-A[1])*(p[0]-A[0])>=0};
+var X=function(p,q){var a1=B[1]-A[1],b1=A[0]-B[0],c1=a1*A[0]+b1*A[1],a2=q[1]-p[1],b2=p[0]-q[0],c2=a2*p[0]+b2*p[1],d=a1*b2-a2*b1;return[(b2*c1-b1*c2)/d,(a1*c2-a2*c1)/d]};
+for(var j=0;j<inp.length;j++){var P=inp[j],Q=inp[(j+1)%inp.length];if(ins(Q)){if(!ins(P))out.push(X(P,Q));out.push(Q)}else if(ins(P))out.push(X(P,Q))}}return out}
+function dms(d){d=(d+360)%360;var D=Math.floor(d),mm=(d-D)*60,M=Math.floor(mm),S=Math.round((mm-M)*60);if(S==60){S=0;M++}if(M==60){M=0;D++}return D+'\u00b0 '+M+'\u2032 '+S+'\u2033'}
+function draw(){
+svg.innerHTML='';
+for(var x=0;x<=W;x+=G)el('line',{x1:x,y1:0,x2:x,y2:H,stroke:'var(--grid)','stroke-width':x%100?.6:1.3});
+for(var y=0;y<=H;y+=G)el('line',{x1:0,y1:y,x2:W,y2:y,stroke:'var(--grid)','stroke-width':y%100?.6:1.3});
+el('polygon',{points:pl(nb),fill:'var(--brown)','fill-opacity':.2,stroke:'var(--brown)','stroke-width':2,'stroke-dasharray':'6 4'});
+var t=el('text',{x:480,y:182,'text-anchor':'middle',fill:'var(--brown)','font-size':14,'font-weight':700});t.textContent='Neighbor\u2019s lot';
+var n=el('text',{x:574,y:24,'text-anchor':'middle',fill:'var(--ink)','font-size':14,'font-weight':800});n.textContent='N \u2191';
+var sh=parseFloat($('err').value)*2,sp=pts.map(function(p){return[p[0]+sh,p[1]]}),ov=0;
+if(pts.length>1){
+if(closed&&pts.length>2){el('polygon',{points:pl(sp),fill:'var(--gold)','fill-opacity':.35,stroke:'var(--gold)','stroke-width':3});
+var c=clip(sp,nb);if(c.length>2){ov=area(c)*.25;el('polygon',{points:pl(c),fill:'var(--maroon)','fill-opacity':.75,stroke:'var(--maroon)','stroke-width':2})}}
+else el('polyline',{points:pl(sp),fill:'none',stroke:'var(--gold)','stroke-width':3})}
+sp.forEach(function(q,i){el('circle',{cx:q[0],cy:q[1],r:6,fill:'var(--card)',stroke:'var(--maroon)','stroke-width':3});
+var l=el('text',{x:q[0]+9,y:q[1]-9,fill:'var(--ink)','font-size':13,'font-weight':700});l.textContent=String.fromCharCode(65+i)});
+var rows='',per=0,L=closed?sp.length:sp.length-1;
+for(var i=0;i<L;i++){var a=sp[i],b=sp[(i+1)%sp.length],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)*.5;per+=d;
+rows+='<tr><td>'+String.fromCharCode(65+i)+'\u2013'+String.fromCharCode(65+((i+1)%sp.length))+'</td><td>'+dms(Math.atan2(dx,-dy)*180/Math.PI)+'</td><td>'+d.toFixed(2)+' m</td></tr>'}
+$('legs').innerHTML=rows||'<tr><td colspan="3">Place at least two corners.</td></tr>';
+var ar=closed&&sp.length>2?area(sp)*.25:0;
+$('area').textContent=ar.toFixed(1);$('ha').textContent=(ar/10000).toFixed(4);$('per').textContent=per.toFixed(1);
+var w=$('warn');
+if(!closed)w.textContent=pts.length>2?'Tap \u201cClose lot\u201d to compute the area.':'';
+else if(ov>0)w.innerHTML='<span style="color:var(--maroon)"><b>Overlap: '+ov.toFixed(1)+' m\u00b2</b> inside your neighbor\u2019s lot. That is how a small survey error becomes a boundary dispute.</span>';
+else w.innerHTML='<span style="color:var(--brown)">No overlap. Clean boundaries mean fewer disputes.</span>';
+var az0=null;if(sp.length>1){var n2=sp.length,a2=closed?sp[0]:sp[n2-1],b2=closed?sp[n2-1]:sp[n2-2];az0=Math.atan2(a2[0]-b2[0],-(a2[1]-b2[1]))*180/Math.PI}
+var rd='Hover the grid to read coordinates and azimuth.';
+if(hover&&!closed){rd='E '+(hover[0]*.5).toFixed(1)+' m, N '+((H-hover[1])*.5).toFixed(1)+' m';
+if(sp.length){var q0=sp[sp.length-1],hx=hover[0]-q0[0],hy=hover[1]-q0[1];
+el('line',{x1:q0[0],y1:q0[1],x2:hover[0],y2:hover[1],stroke:'var(--maroon)','stroke-width':2,'stroke-dasharray':'5 4'});
+if(hx||hy){az0=Math.atan2(hx,-hy)*180/Math.PI;rd+=' | from '+String.fromCharCode(64+sp.length)+': azimuth '+dms(az0)+', '+(Math.hypot(hx,hy)*.5).toFixed(1)+' m'}}}
+$('ro').textContent=rd;
+$('dial').innerHTML='<circle r="46" fill="var(--card)" stroke="var(--maroon)" stroke-width="2"/><text y="-32" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ink)">N</text>'+(az0===null?'':'<g transform="rotate('+az0+')"><line y2="-36" stroke="var(--gold)" stroke-width="4" stroke-linecap="round"/><circle cy="-36" r="4" fill="var(--maroon)"/></g>')+'<circle r="3" fill="var(--ink)"/>';
+$('n1').textContent=corners}
+svg.addEventListener('click',function(e){if(closed)return;var r=svg.getBoundingClientRect();
+pts.push([Math.round((e.clientX-r.left)*W/r.width/G)*G,Math.round((e.clientY-r.top)*H/r.height/G)*G]);corners++;draw()});
+var hover=null;svg.addEventListener('pointermove',function(e){if(closed){if(hover){hover=null;draw()}return}var r=svg.getBoundingClientRect();hover=[Math.round((e.clientX-r.left)*W/r.width/G)*G,Math.round((e.clientY-r.top)*H/r.height/G)*G];draw()});
+svg.addEventListener('pointerleave',function(){hover=null;draw()});
+$('close').onclick=function(){if(pts.length>2){closed=true;draw()}};
+$('undo').onclick=function(){if(closed)closed=false;else pts.pop();draw()};
+$('clear').onclick=function(){pts=[];closed=false;$('err').value=0;$('errv').textContent='0';draw()};
+$('sample').onclick=function(){pts=[[100,100],[320,80],[340,280],[120,300]];closed=true;corners+=4;draw()};
+$('err').oninput=function(){$('errv').textContent=this.value;draw()};
+draw();
+
+var prof=[[0,-2],[120,0],[180,.5],[260,1.2],[340,2],[420,2.8],[500,3.6],[600,4.4]],homes=[180,260,340,420,500];
+function yv(e){return 210-e*38}
+function sea(){
+var s=$('sea'),L=+$('lvl').value+($('sub').checked?.6:0)+(sg?2:0),h='';
+h+='<rect x="0" y="'+yv(L)+'" width="600" height="'+(270-yv(L))+'" fill="var(--water)" fill-opacity=".55"/>';
+h+='<polygon points="'+prof.map(function(p){return p[0]+','+yv(p[1])}).join(' ')+' 600,270 0,270" fill="var(--brown)" fill-opacity=".85"/>';
+var f=0;
+homes.forEach(function(x,i){var e=prof[i+2][1],b=yv(e),bad=e<L;if(bad)f++;
+h+='<rect x="'+(x-13)+'" y="'+(b-18)+'" width="26" height="18" fill="'+(bad?'var(--maroon)':'var(--gold)')+'" stroke="#1b1410" stroke-width="1.5"/><polygon points="'+(x-17)+','+(b-18)+' '+x+','+(b-33)+' '+(x+17)+','+(b-18)+'" fill="#1b1410"/>';
+h+='<text x="'+x+'" y="'+(b+16)+'" text-anchor="middle" font-size="11" font-weight="600" fill="#fffdf8">+'+e.toFixed(1)+' m</text>'});
+h+='<text x="12" y="24" font-size="13" font-weight="700" fill="var(--ink)">Relative sea level: +'+L.toFixed(1)+' m</text>';
+s.innerHTML=h;$('lvlv').textContent='+'+(+$('lvl').value).toFixed(1);
+$('seamsg').innerHTML=f==0?'<span style="color:var(--brown)">All five homes are above water. Keep monitoring.</span>':'<span style="color:var(--maroon)"><b>'+f+' of 5 homes flooded.</b> A few decimeters of difference decides who is safe.</span>'}
+var sg=false,pt=null;$('lvl').oninput=sea;$('sub').onchange=sea;sea();
+$('play').onclick=function(){var b=this;if(pt){clearInterval(pt);pt=null;b.textContent='Play: rise and fall';return}var d=1;b.textContent='Pause';pt=setInterval(function(){var v=Math.round((+$('lvl').value+d*.1)*10)/10;if(v>=4){v=4;d=-1}if(v<=0){v=0;d=1}$('lvl').value=v;sea()},130)};
+$('surge').onclick=function(){sg=!sg;this.setAttribute('aria-pressed',sg);this.style.background=sg?'var(--pri)':'';this.style.color=sg?'#fff':'';sea()};
+
+function lots(ok){var h='<svg viewBox="0 0 600 300" preserveAspectRatio="none" style="background:'+(ok?'var(--card)':'var(--bg)')+'">';
+var j=[[-14,-10,22,16],[10,-18,-12,20],[-18,12,16,-14],[12,16,-20,-12],[-10,-14,14,18],[16,10,-16,-16]];
+for(var r=0;r<2;r++)for(var c=0;c<3;c++){var i=r*3+c,x=30+c*190,y=30+r*130,w=160,hh=110;
+if(ok){h+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" fill="var(--gold)" fill-opacity=".3" stroke="var(--ink)" stroke-width="2"/>';
+[[x,y],[x+w,y],[x,y+hh],[x+w,y+hh]].forEach(function(p){h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="var(--maroon)" stroke="#fff" stroke-width="1.5"/>'});
+h+='<text x="'+(x+w/2)+'" y="'+(y+hh/2+5)+'" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Lot '+(i+1)+'</text>'}
+else{var d=j[i];h+='<rect x="'+(x+d[0])+'" y="'+(y+d[1])+'" width="'+(w+d[2]+14)+'" height="'+(hh+d[3]+14)+'" fill="var(--maroon)" fill-opacity=".22" stroke="var(--maroon)" stroke-width="2" stroke-dasharray="7 5"/>';
+h+='<text x="'+(x+w/2)+'" y="'+(y+hh/2+5)+'" text-anchor="middle" font-size="22" font-weight="800" fill="var(--maroon)">?</text>'}}
+return h+'</svg>'}
+$('after').innerHTML=lots(true);$('before').innerHTML=lots(false);
+function cmp(){var v=+$('cs').value;$('before').style.cssText='position:absolute;inset:0;clip-path:inset(0 '+(100-v)+'% 0 0)';$('dv').style.left='calc('+v+'% - 1.5px)'}
+$('cs').oninput=cmp;cmp();
+var st=null;$('sw').onclick=function(){var b=this;if(st){clearInterval(st);st=null;b.textContent='Auto sweep';return}var d=1;b.textContent='Stop';st=setInterval(function(){var v=+$('cs').value+d*1.5;if(v>=97){v=97;d=-1}if(v<=3){v=3;d=1}$('cs').value=v;cmp()},40)};
+var cr=$('cmp');function drag(e){var r=cr.getBoundingClientRect(),v=Math.max(3,Math.min(97,(e.clientX-r.left)/r.width*100));$('cs').value=v;cmp()}
+cr.addEventListener('pointerdown',function(e){drag(e);cr.setPointerCapture(e.pointerId);cr.onpointermove=drag});
+cr.addEventListener('pointerup',function(){cr.onpointermove=null});
+
+var C=[
+{n:'Secure land tenure',p:'Overlapping claims and unclear parcels keep families in fear of losing their homes and keep courts busy for years.',d:'Run parcel surveys tied to the national reference system and set monuments that anyone can find on the ground.',a:'Ask for a licensed survey before buying or dividing land, and keep your survey plan safe.'},
+{n:'Disaster resilience',p:'Typhoons, quakes and volcanoes strike communities that often lack current maps of where the ground is weak or low.',d:'Track crustal movement with GNSS stations and produce the elevation models that hazard and flood maps depend on.',a:'Ask your local government which survey data its hazard maps use, and how recent it is.'},
+{n:'Climate and coasts',p:'Seas are rising while some coastal ground sinks, so floods arrive sooner than plans assume.',d:'Separate sea level change from land subsidence using tide gauges, repeat leveling and shoreline mapping.',a:'Back coastal setbacks and projects that are based on measured elevation, not estimates.'},
+{n:'Safe infrastructure',p:'Roads, bridges and dams that are set out or monitored poorly cost lives and public money.',d:'Provide control, setting out, as-built checks and deformation monitoring for structures.',a:'Support requirements for as-built surveys on public projects, and ask to see the results.'},
+{n:'Ancestral domains',p:'Indigenous communities need clear, recognized boundaries to defend lands they have long occupied.',d:'Carry out delineation surveys together with the community, so boundaries reflect their knowledge and consent.',a:'Support community-led mapping and fair, respectful survey practice.'},
+{n:'Farms and food',p:'Farmers without surveyed parcels struggle to secure titles, credit and irrigation rights.',d:'Survey farm lots, and level fields and channels so water drains and flows where it should.',a:'Support programs that survey farmers’ parcels at low or no cost.'},
+{n:'Islands and seas',p:'A country’s territory is defined by coordinates, and weak coordinates weaken claims.',d:'Establish precise positions of islands, coasts and baselines that maritime and boundary work builds on.',a:'Support national investment in geodetic networks and mapping of the country’s islands.'},
+{n:'Open data and ethics',p:'Fake plans, unlicensed fixers and locked-away data erode trust in every boundary.',d:'Uphold licensed practice, sign only work they have supervised, and maintain a shared control network.',a:'Check that your surveyor is licensed, and report falsified plans to the proper authority.'}],seen={};
+var cl=$('cl');
+function showC(i){var c=C[i];seen[i]=1;$('ce').textContent=Object.keys(seen).length;
+[].forEach.call(cl.children,function(b,j){b.classList.toggle('on',j==i);b.classList.toggle('seen',!!seen[j]);b.setAttribute('aria-selected',j==i)});
+$('cp2').style.setProperty('--cur',getComputedStyle(cl.children[i]).getPropertyValue('--cc'));$('cp2').innerHTML='<div class="cdh"><h3>'+c.n+'</h3><button id="cc">Copy this cause</button></div><div class="cd"><div><h4>THE PROBLEM</h4><p>'+c.p+'</p></div><div><h4>WHAT GEODETIC ENGINEERS DO</h4><p>'+c.d+'</p></div><div><h4>WHAT YOU CAN DO</h4><p>'+c.a+'</p></div></div>';
+$('cc').onclick=function(){var t=c.n+': '+c.p+' '+c.d+' '+c.a,b=this;try{navigator.clipboard.writeText(t).then(function(){b.textContent='Copied'},function(){b.textContent='Copy blocked'})}catch(e){b.textContent='Copy blocked'}}}
+C.forEach(function(c,i){var b=document.createElement('button');b.setAttribute('role','tab');b.textContent=c.n;b.onclick=function(){showC(i)};
+b.onkeydown=function(e){var n=e.key=='ArrowRight'?(i+1)%C.length:e.key=='ArrowLeft'?(i+C.length-1)%C.length:-1;if(n>=0){showC(n);cl.children[n].focus()}};cl.appendChild(b)});
+showC(0);seen={};$('ce').textContent='1';seen[0]=1;
+
+var M=[["Satellite maps make ground surveys unnecessary.","Images show what a place looks like. They are not legal boundaries. Only a ground survey sets and monuments them."],
+["A tax declaration proves exact boundaries.","It records a claim for tax purposes. It is not proof of where the lot truly begins and ends."],
+["Surveying is just measuring distances.","Geodesy accounts for the Earth\u2019s shape, reference systems and satellite positioning. Accuracy has science behind it."],
+["Surveys only matter when you buy land.","They also guide flood maps, coastal setbacks, roads, bridges and how we track moving ground."],
+["An old fence or a big tree marks the boundary.","Fences get moved, trees fall and creeks shift. Surveyed monuments tied to coordinates can always be found and restored."],
+["My phone’s GPS is accurate enough to set a boundary.","A phone can be off by several meters. Survey-grade GNSS with checked measurements reaches centimeter-level accuracy."]],busted={};
+var cd=$('cards');
+M.forEach(function(m,i){var b=document.createElement('button');b.className='flip';b.setAttribute('aria-pressed','false');
+function r(on){b.innerHTML=on?'<span class="k">FACT</span><span class="t">'+m[1]+'</span><span class="h">Tap to flip back</span>':'<span class="k">MYTH?</span><span class="t">\u201c'+m[0]+'\u201d</span><span class="h">Tap to reveal the fact</span>'}
+r(false);b.onclick=function(){var on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);r(on);if(on){busted[i]=1;$('n2').textContent=Object.keys(busted).length}};cd.appendChild(b)});
+
+var Q=[
+{t:'Law',q:'Which law regulates the practice of geodetic engineering in the Philippines?',o:['Republic Act 8435, the Agriculture and Fisheries Modernization Act','Republic Act 7160, the Local Government Code','Republic Act 8560, the Philippine Geodetic Engineering Act of 1998','Republic Act 9003, the Ecological Solid Waste Management Act'],a:2,e:'RA 8560 regulates the practice and licensing of geodetic engineers. That is why surveys for titling should be done and signed by a licensed geodetic engineer.'},
+{t:'Law',q:'What is PRS92 used for?',o:['It is the official reference system that ties surveys across the country to one coordinate framework','It is a national land-use zoning map','It is a tide table for ports','It is a building code for coastal homes'],a:0,e:'The Philippine Reference System of 1992 is the standard geodetic framework. When surveys are tied to it, lots, roads and maps line up with each other.'},
+{t:'Law',q:'Under the Water Code (PD 1067), how wide is the easement of public use along river banks in urban areas?',o:['20 meters','3 meters','40 meters','10 meters'],a:1,e:'The Water Code sets 3 meters in urban areas, 20 meters in agricultural areas and 40 meters in forest areas. Surveyors help locate these margins on the ground.'},
+{t:'Environment',q:'Which document is required for projects covered by the Philippine Environmental Impact Statement System?',o:['A barangay clearance only','A tax declaration','A fishing permit','An Environmental Compliance Certificate (ECC)'],a:3,e:'Covered projects need an ECC under the system created by PD 1586. Accurate boundary and elevation surveys give the assessment solid data.'},
+{t:'Environment',q:'Which coastal feature absorbs wave energy and storm surge, and should be protected in planning?',o:['A cleared, bare shoreline','Mangrove forests','A paved concrete beach','A dredged sea floor'],a:1,e:'Mangroves slow waves and hold shoreline soil in place. Mapping them keeps planners from building over natural protection.'}],qi=0,qs=0,qz=$('qz');
+function rq(){
+if(qi>=Q.length){var m=qs==5?'Ground truth champion!':qs>=3?'Well surveyed. Review what you missed.':'Good start. Try again and learn the laws.';
+qz.innerHTML='<div class="qh"><span class="qtag">Result</span><div class="qbar"><i style="width:100%"></i></div></div><p class="qq" style="text-align:center"><span style="font:900 3.4rem Fraunces,serif;color:var(--maroon);display:block">'+qs+' / 5</span>'+m+'</p><div class="row" style="justify-content:center"><button class="pri" id="qr">Try again</button></div>';
+$('qr').onclick=function(){qi=0;qs=0;rq()};return}
+var d=Q[qi],h='<div class="qh"><span class="qtag'+(d.t=='Environment'?' env':'')+'">'+d.t+'</span><div class="qbar"><i style="width:'+(qi/5*100)+'%"></i></div><b>Question '+(qi+1)+' of 5</b></div><p class="qq">'+d.q+'</p><div class="qos">';
+d.o.forEach(function(o,j){h+='<button class="qo"><b>'+'ABCD'.charAt(j)+'</b><span>'+o+'</span></button>'});
+qz.innerHTML=h+'</div><div id="qx"></div>';
+[].forEach.call(qz.querySelectorAll('.qo'),function(b,j){b.onclick=function(){
+[].forEach.call(qz.querySelectorAll('.qo'),function(x,k){x.disabled=true;if(k==d.a)x.classList.add('ok')});
+var good=j==d.a;if(good)qs++;else b.classList.add('bad');
+$('qx').innerHTML='<div class="qe"><b style="color:var(--maroon)">'+(good?'Correct. ':'Not quite. ')+'</b>'+d.e+'</div><div class="row"><button class="pri" id="qn">'+(qi==4?'See my score':'Next question')+'</button></div>';
+$('qn').onclick=function(){qi++;rq()};$('qn').focus()}})}
+rq();
+
+var aT=Math.random()*360,aG=null,aL=false,aS=0,aK=0,az=$('az');
+function aD(){var h='<circle r="150" fill="var(--card)" stroke="var(--maroon)" stroke-width="3"/>';
+for(var a=0;a<360;a+=10){var r=a*Math.PI/180,l=a%30?7:15,sn=Math.sin(r),co=Math.cos(r);h+='<line x1="'+sn*150+'" y1="'+-co*150+'" x2="'+sn*(150-l)+'" y2="'+-co*(150-l)+'" stroke="var(--brown)" stroke-width="'+(a%90?1:2.5)+'"/>';
+if(a%30==0){var lb=a==0?'N':a==90?'E':a==180?'S':a==270?'W':a;h+='<text x="'+sn*126+'" y="'+(-co*126+4)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--maroon)">'+lb+'</text>'}}
+var tr=aT*Math.PI/180;
+if(aG!==null){var g=aG*Math.PI/180;h+='<line x2="'+Math.sin(g)*140+'" y2="'+-Math.cos(g)*140+'" stroke="var(--gold)" stroke-width="5" stroke-linecap="round"/>'}
+if(aL)h+='<line x2="'+Math.sin(tr)*140+'" y2="'+-Math.cos(tr)*140+'" stroke="var(--maroon)" stroke-width="3" stroke-dasharray="6 4"/>';
+h+='<circle cx="'+Math.sin(tr)*90+'" cy="'+-Math.cos(tr)*90+'" r="10" fill="var(--maroon)" stroke="#fff" stroke-width="3"/><circle r="7" fill="var(--ink)" stroke="var(--gold)" stroke-width="3"/>';
+az.innerHTML=h}
+function aP(e){if(aL)return;var r=az.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);aG=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;$('azg').textContent=dms(aG);aD()}
+az.addEventListener('pointerdown',function(e){aP(e);az.setPointerCapture(e.pointerId);az.onpointermove=aP});
+az.addEventListener('pointerup',function(){az.onpointermove=null});
+$('azc').onclick=function(){if(aL)return;if(aG===null){$('azm').textContent='Aim first: tap the circle.';return}
+var er=Math.abs(((aG-aT+540)%360)-180);aL=true;
+if(er<=5){aS+=10;aK++;$('azm').innerHTML='<span style="color:var(--brown)"><b>Correct!</b> True azimuth '+dms(aT)+'. You were off by '+er.toFixed(1)+'°.</span>'}
+else{aK=0;$('azm').innerHTML='<span style="color:var(--maroon)"><b>Off by '+er.toFixed(1)+'°.</b> True azimuth is '+dms(aT)+'. Try a new target.</span>'}
+$('azs').textContent=aS;$('azk').textContent=aK;aD()};
+$('azn').onclick=function(){aT=Math.random()*360;aG=null;aL=false;$('azg').textContent='–';$('azm').textContent='Tap or drag around the circle to aim.';aD()};
+aD();
+
+
+var total=0,last='';
+$('mk').onclick=function(){var nm=$('nm').value.trim();if(!nm){$('cpm').textContent='Add your name first.';$('nm').focus();return}
+var ch=[].filter.call(document.querySelectorAll('.c'),function(c){return c.checked}).map(function(c){return c.nextElementSibling.textContent});
+if(!ch.length){$('cpm').textContent='Choose at least one commitment.';return}
+$('pu').innerHTML=ch.map(function(c){return'<li>'+esc(c)+'</li>'}).join('');$('pw').textContent=nm;
+last='I stand for ground truth.\n'+ch.map(function(c){return'- '+c}).join('\n')+'\n\u2014 '+nm;
+total++;$('n3').textContent=total;$('cpm').textContent='Card created. Copy it and share it.'};
+$('cp').onclick=function(){if(!last){$('cpm').textContent='Create your card first.';return}
+try{navigator.clipboard.writeText(last).then(function(){$('cpm').textContent='Copied to clipboard.'},function(){$('cpm').textContent='Copy was blocked. Select the card text and copy it manually.'})}catch(e){$('cpm').textContent='Copy was blocked. Select the card text and copy it manually.'}};
+
+var PG=[['home','Home',''],['survey','Survey a lot','Plot a lot, read azimuths and see what an error costs'],['azi','Azimuth','Aim at the target and test your azimuth'],['rising','Rising seas','Raise the water and see which homes flood'],['compare','Before and after','Drag between an unsurveyed and a surveyed block'],['causes','Causes','Eight causes geodetic engineers stand for'],['myth','Myth or fact','Flip six cards and bust common myths'],['qa','Law quiz','Five questions on laws and the environment'],['pledge','Pledge','Make your pledge card']];
+var secs=document.querySelectorAll('.wrap>section'),nav=$('nav'),TC=['#6f1526','#a8431c','#8f5524','#5d1a33','#5b3a24','#b5532e','#8e2440','#8a6a14'];
+PG.forEach(function(p){var b=document.createElement('button');b.className='nb';b.dataset.n=p[0];b.textContent=p[1];b.onclick=function(){go(p[0])};nav.appendChild(b)});
+var t2=document.createElement('button');t2.className='nb';t2.id='theme2';t2.textContent='Theme';t2.onclick=function(){$('theme').click()};nav.appendChild(t2);
+secs.forEach(function(s,i){s.id=PG[i+1][0];var pv=PG[i],nx=PG[i+2],d=document.createElement('div');d.className='pn';
+d.innerHTML='<button class="pb">Previous: '+pv[1]+'</button><span>Page '+(i+2)+' of 9</span><button class="pri nx">'+(nx?'Next: '+nx[1]:'Back to home')+'</button>';
+d.querySelector('.pb').onclick=function(){go(pv[0])};d.querySelector('.nx').onclick=function(){go(nx?nx[0]:'home')};s.appendChild(d)});
+var tg=document.createElement('div');tg.className='tg';
+PG.slice(1).forEach(function(p,i){var b=document.createElement('button');b.className='tile';b.style.background='linear-gradient(145deg,'+TC[i%8]+',#120d0a)';b.innerHTML='<b>'+p[1]+'</b><span>'+p[2]+'</span>';b.onclick=function(){go(p[0])};tg.appendChild(b)});
+$('tiles').appendChild(tg);
+function go(n,nh){if(PG.map(function(p){return p[0]}).indexOf(n)<0)n='home';
+document.body.setAttribute('data-p',n);
+secs.forEach(function(s){s.classList.toggle('on',s.id==n)});
+[].forEach.call(nav.querySelectorAll('.nb[data-n]'),function(b){var on=b.dataset.n==n;b.classList.toggle('on',on);if(on){b.setAttribute('aria-current','page');b.scrollIntoView({inline:'center',block:'nearest'})}else b.removeAttribute('aria-current')});
+if(!nh){try{location.hash=n}catch(e){}}
+window.scrollTo(0,0)}
+window.addEventListener('hashchange',function(){go(location.hash.slice(1),1)});
+go(location.hash.slice(1)||'home',1);
+
+
+var root=document.documentElement;
+$('theme').onclick=function(){var d=root.getAttribute('data-theme')?root.getAttribute('data-theme')=='dark':matchMedia('(prefers-color-scheme:dark)').matches;root.setAttribute('data-theme',d?'light':'dark')};
+})();
+</script>
+</body>
+</html>
